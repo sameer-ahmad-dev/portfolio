@@ -35,9 +35,15 @@
         // Apply the saved theme before the page paints, so dark-mode visitors never see a white flash
         try { if (localStorage.getItem('theme') === 'dark') document.documentElement.classList.add('theme-dark'); } catch (e) {}
     </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+    <link rel="preload" as="image" href="profile.webp" type="image/webp">
     <link rel="stylesheet" href="styles.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <!-- Icons load without blocking the first paint -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" media="print" onload="this.media='all'">
+    <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"></noscript>
 </head>
 <body>
     <!-- Navigation -->
@@ -134,7 +140,7 @@
             </div>
             <div class="hero-image" data-aos="fade-up">
                 <div class="hero-image-wrapper">
-                    <img src="profile.png" alt="Sameer Ahmad" class="hero-photo">
+                    <picture><source srcset="profile.webp" type="image/webp"><img src="profile.png" alt="Sameer Ahmad" class="hero-photo" width="320" height="340" fetchpriority="high" decoding="async"></picture>
                     <div class="hero-id-card">
                         <span class="hero-id-dot" aria-hidden="true"></span>
                         <div>

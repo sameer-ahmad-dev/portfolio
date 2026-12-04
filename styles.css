@@ -6269,3 +6269,14 @@ html, body { overflow-x: clip; }
     .whatsapp-tooltip { display: none; }
     .wa-card { bottom: 186px; }
 }
+
+/* Phones: quicker, shorter reveals so content doesn't feel slow to appear */
+@media (max-width: 768px) {
+    [data-aos] { transition-duration: 0.4s; }
+    [data-aos="fade-up"] { transform: translateY(16px); }
+    [data-aos="fade-down"] { transform: translateY(-16px); }
+    [data-aos="fade-left"], [data-aos="fade-right"] { transform: translateY(16px); }
+    [data-aos].aos-animate { transform: none; }
+    /* One column: every card pops in on its own, no long stagger chain */
+    .projects-grid.aos-animate .project-card { animation-duration: 0.45s; animation-delay: 0s; }
+}

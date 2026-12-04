@@ -83,18 +83,23 @@ document.addEventListener('DOMContentLoaded', () => {
     // ========================================
     // SCROLL REVEAL ANIMATION (Custom AOS)
     // ========================================
+    // threshold 0: a tall block (the stacked project grid on a phone) can never
+    // show 10% of itself at once, so it would stay invisible with a ratio threshold.
     const observerOptions = {
-        threshold: 0.1,
-        rootMargin: '0px 0px -50px 0px'
+        threshold: 0,
+        rootMargin: '0px 0px -40px 0px'
     };
+    const isSmallScreen = window.matchMedia('(max-width: 768px)').matches;
 
     const observer = new IntersectionObserver((entries) => {
         entries.forEach(entry => {
             if (entry.isIntersecting) {
-                const delay = entry.target.getAttribute('data-aos-delay') || 0;
+                const delay = parseInt(entry.target.getAttribute('data-aos-delay') || 0, 10);
+                // Phones show one column, so desktop stagger delays only feel like lag
                 setTimeout(() => {
                     entry.target.classList.add('aos-animate');
-                }, parseInt(delay));
+                }, isSmallScreen ? Math.min(delay, 100) : delay);
+                observer.unobserve(entry.target);
             }
         });
     }, observerOptions);
