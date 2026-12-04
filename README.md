@@ -63,7 +63,7 @@ portfolio/
 ├── styles.css          # Complete stylesheet with responsive queries
 ├── script.js           # All interactive functionality
 ├── profile.png         # Profile photo
-├── Sameer Ahamd.pdf    # Downloadable resume/CV
+├── Sameer_Ahmad.pdf    # Downloadable resume/CV
 ├── .gitignore          # Git ignore rules
 └── README.md
 ```

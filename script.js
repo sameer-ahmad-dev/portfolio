@@ -5,150 +5,6 @@
 document.addEventListener('DOMContentLoaded', () => {
 
     // ========================================
-    // PARTICLES BACKGROUND
-    // ========================================
-    const canvas = document.getElementById('particles');
-    const ctx = canvas.getContext('2d');
-    let particles = [];
-    let animationId;
-
-    function resizeCanvas() {
-        canvas.width = window.innerWidth;
-        canvas.height = window.innerHeight;
-    }
-
-    resizeCanvas();
-    window.addEventListener('resize', resizeCanvas);
-
-    class Particle {
-        constructor() {
-            this.reset();
-        }
-
-        reset() {
-            this.x = Math.random() * canvas.width;
-            this.y = Math.random() * canvas.height;
-            this.size = Math.random() * 2 + 0.5;
-            this.speedX = (Math.random() - 0.5) * 0.4;
-            this.speedY = (Math.random() - 0.5) * 0.4;
-            this.opacity = Math.random() * 0.4 + 0.1;
-        }
-
-        update() {
-            this.x += this.speedX;
-            this.y += this.speedY;
-
-            if (this.x < 0 || this.x > canvas.width) this.speedX *= -1;
-            if (this.y < 0 || this.y > canvas.height) this.speedY *= -1;
-        }
-
-        draw() {
-            ctx.beginPath();
-            ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
-            ctx.fillStyle = `rgba(0, 212, 255, ${this.opacity})`;
-            ctx.fill();
-        }
-    }
-
-    function initParticles() {
-        const count = Math.min(80, Math.floor((canvas.width * canvas.height) / 15000));
-        particles = [];
-        for (let i = 0; i < count; i++) {
-            particles.push(new Particle());
-        }
-    }
-
-    function connectParticles() {
-        for (let i = 0; i < particles.length; i++) {
-            for (let j = i + 1; j < particles.length; j++) {
-                const dx = particles[i].x - particles[j].x;
-                const dy = particles[i].y - particles[j].y;
-                const dist = Math.sqrt(dx * dx + dy * dy);
-
-                if (dist < 150) {
-                    const opacity = (1 - dist / 150) * 0.15;
-                    ctx.beginPath();
-                    ctx.strokeStyle = `rgba(0, 212, 255, ${opacity})`;
-                    ctx.lineWidth = 0.5;
-                    ctx.moveTo(particles[i].x, particles[i].y);
-                    ctx.lineTo(particles[j].x, particles[j].y);
-                    ctx.stroke();
-                }
-            }
-        }
-    }
-
-    function animateParticles() {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        particles.forEach(p => {
-            p.update();
-            p.draw();
-        });
-        connectParticles();
-        animationId = requestAnimationFrame(animateParticles);
-    }
-
-    initParticles();
-    animateParticles();
-
-    // ========================================
-    // CURSOR GLOW
-    // ========================================
-    const cursorGlow = document.getElementById('cursorGlow');
-    let mouseX = 0, mouseY = 0;
-
-    document.addEventListener('mousemove', (e) => {
-        mouseX = e.clientX;
-        mouseY = e.clientY;
-        cursorGlow.style.left = mouseX + 'px';
-        cursorGlow.style.top = mouseY + 'px';
-    });
-
-    // ========================================
-    // TYPEWRITER EFFECT
-    // ========================================
-    const typewriterEl = document.getElementById('typewriter');
-    const phrases = [
-        'Enterprise Odoo ERP Systems',
-        '10+ Production Implementations',
-        'Custom Modules & Store Apps',
-        'Govt Tax APIs (PRA, FBR, SRB)',
-        'Seamless Migrations (v10–v19)',
-        'AI & Machine Learning Automations'
-    ];
-    let phraseIdx = 0;
-    let charIdx = 0;
-    let isDeleting = false;
-    let typingSpeed = 80;
-
-    function typeWriter() {
-        const current = phrases[phraseIdx];
-
-        if (isDeleting) {
-            typewriterEl.textContent = current.substring(0, charIdx - 1);
-            charIdx--;
-            typingSpeed = 40;
-        } else {
-            typewriterEl.textContent = current.substring(0, charIdx + 1);
-            charIdx++;
-            typingSpeed = 80;
-        }
-
-        if (!isDeleting && charIdx === current.length) {
-            typingSpeed = 2000;
-            isDeleting = true;
-        } else if (isDeleting && charIdx === 0) {
-            isDeleting = false;
-            phraseIdx = (phraseIdx + 1) % phrases.length;
-            typingSpeed = 300;
-        }
-
-        setTimeout(typeWriter, typingSpeed);
-    }
-
-    typeWriter();
-
-    // ========================================
     // NAVBAR SCROLL EFFECT
     // ========================================
     const navbar = document.getElementById('navbar');
@@ -337,29 +193,6 @@ document.addEventListener('DOMContentLoaded', () => {
                     block: 'start'
                 });
             }
-        });
-    });
-
-    // ========================================
-    // SERVICE CARDS TILT EFFECT
-    // ========================================
-    const serviceCards = document.querySelectorAll('.service-card');
-
-    serviceCards.forEach(card => {
-        card.addEventListener('mousemove', (e) => {
-            const rect = card.getBoundingClientRect();
-            const x = e.clientX - rect.left;
-            const y = e.clientY - rect.top;
-            const centerX = rect.width / 2;
-            const centerY = rect.height / 2;
-            const rotateX = (y - centerY) / 20;
-            const rotateY = (centerX - x) / 20;
-
-            card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-8px)`;
-        });
-
-        card.addEventListener('mouseleave', () => {
-            card.style.transform = 'perspective(1000px) rotateX(0) rotateY(0) translateY(0)';
         });
     });
 
@@ -600,6 +433,7 @@ document.addEventListener('DOMContentLoaded', () => {
         initialY = rect.top;
 
         waBtn.classList.add('dragging');
+        if (waCard && waCard.classList.contains('show')) hideWaCard();
     }
 
     function onDragMove(e) {
@@ -644,12 +478,41 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
+    // Greeting card: appears a few seconds after load so visitors know what the button is for
+    const waCard = document.getElementById('waCard');
+    const hideWaCard = () => {
+        if (!waCard) return;
+        waCard.classList.remove('show');
+        document.body.classList.remove('wa-card-open');
+        waBtn.classList.add('seen');
+        setTimeout(() => { waCard.hidden = true; }, 350);
+        try { sessionStorage.setItem('waCardSeen', '1'); } catch (e) {}
+    };
+    if (waCard) {
+        let seen = false;
+        try { seen = sessionStorage.getItem('waCardSeen') === '1'; } catch (e) {}
+        if (seen) {
+            waBtn.classList.add('seen');
+        } else {
+            setTimeout(() => {
+                if (waBtn.classList.contains('seen')) return;
+                waCard.hidden = false;
+                requestAnimationFrame(() => waCard.classList.add('show'));
+                document.body.classList.add('wa-card-open');
+            }, 4000);
+        }
+        document.getElementById('waCardClose').addEventListener('click', hideWaCard);
+        waCard.querySelector('.wa-card-cta').addEventListener('click', hideWaCard);
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && waCard.classList.contains('show')) hideWaCard(); });
+    }
+
     // Prevent link click if dragged
     waLink.addEventListener('click', (e) => {
         if (wasDragged) {
             e.preventDefault();
             e.stopPropagation();
         }
+        hideWaCard();
     });
 
     // Mouse events
@@ -729,14 +592,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
         requestAnimationFrame(moveIndicator);
 
-        // Cursor-following spotlight on stat & insight cards
-        document.querySelectorAll('.gh-stat-card, .gh-insight-card, .gh-panel').forEach(card => {
-            card.addEventListener('pointermove', (e) => {
-                const r = card.getBoundingClientRect();
-                card.style.setProperty('--mx', `${e.clientX - r.left}px`);
-                card.style.setProperty('--my', `${e.clientY - r.top}px`);
-            });
-        });
 
         // ===== Tooltip =====
         let ghTooltip = null;
@@ -880,152 +735,109 @@ document.addEventListener('DOMContentLoaded', () => {
             svg.innerHTML = `
                 <defs>
                     <linearGradient id="sparkGrad" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stop-color="var(--accent-cyan)" stop-opacity="0.5"/>
+                        <stop offset="0%" stop-color="var(--accent-cyan)" stop-opacity="0.18"/>
                         <stop offset="100%" stop-color="var(--accent-cyan)" stop-opacity="0"/>
                     </linearGradient>
                 </defs>
                 <path class="gh-spark-area" d="${areaPath}" fill="url(#sparkGrad)"/>
-                <path class="gh-spark-line" pathLength="1" d="${linePath}" fill="none" stroke="var(--accent-cyan)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                <path class="gh-spark-line" pathLength="1" d="${linePath}" fill="none" stroke="var(--accent-cyan)" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round"/>
             `;
         };
 
-        // ===== Monthly bar chart =====
+        // ===== Monthly column chart =====
+        // Thin columns (≤24px), 4px rounded data-end, square at the baseline,
+        // hairline grid, one direct label on the peak month, tooltip on hover.
+        const niceStep = (max, ticks = 4) => {
+            const raw = max / ticks;
+            const mag = Math.pow(10, Math.floor(Math.log10(raw)));
+            const n = raw / mag;
+            return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10) * mag;
+        };
+        const columnPath = (x, y, w, h, r) => {
+            if (h <= 0) return '';
+            r = Math.min(r, h, w / 2);
+            return `M${x},${y + h} V${y + r} Q${x},${y} ${x + r},${y} H${x + w - r} Q${x + w},${y} ${x + w},${y + r} V${y + h} Z`;
+        };
+
+        let lastMonthly = null;
+        let monthlyResizeTimer;
+        window.addEventListener('resize', () => {
+            clearTimeout(monthlyResizeTimer);
+            monthlyResizeTimer = setTimeout(() => { if (lastMonthly) renderMonthlyChart(...lastMonthly); }, 150);
+        });
+
         const renderMonthlyChart = (contributions, year) => {
             const svg = document.getElementById('ghMonthlyChart');
             if (!svg) return;
             const monthly = new Array(12).fill(0);
-            contributions.forEach(c => {
-                const m = new Date(c.date).getMonth();
-                monthly[m] += c.count;
-            });
-            const W = 600, H = 240;
-            const padL = 36, padR = 12, padT = 16, padB = 32;
+            contributions.forEach(c => { monthly[new Date(c.date).getMonth()] += c.count; });
+
+            // Draw at the real on-screen width so text stays at true size
+            const W = Math.max(300, Math.round(svg.getBoundingClientRect().width) || 600), H = 220;
+            svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+            lastMonthly = [contributions, year];
+            const padL = 40, padR = 8, padT = 22, padB = 28;
             const chartW = W - padL - padR;
             const chartH = H - padT - padB;
-            const max = Math.max(...monthly, 5);
-            const barW = chartW / 12 * 0.62;
-            const gap = chartW / 12;
+            const peak = Math.max(...monthly);
+            const step = niceStep(Math.max(peak, 4));
+            const top = Math.ceil(Math.max(peak, 1) / step) * step;
+            const band = chartW / 12;
+            const barW = Math.min(24, band * 0.55);
+            const yOf = v => padT + chartH - (v / top) * chartH;
 
-            // Y-axis grid lines (4 levels)
-            let gridLines = '';
-            for (let i = 0; i <= 4; i++) {
-                const y = padT + (chartH / 4) * i;
-                const val = Math.round(max - (max / 4) * i);
-                gridLines += `<line class="gh-grid-line" x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}"/>`;
-                gridLines += `<text class="gh-axis-label" x="${padL - 6}" y="${y + 3}" text-anchor="end">${val}</text>`;
+            let grid = '';
+            for (let v = 0; v <= top + 0.0001; v += step) {
+                const y = yOf(v).toFixed(1);
+                grid += `<line class="dash-grid" x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}"/>`;
+                grid += `<text class="dash-axis" x="${padL - 8}" y="${+y + 4}" text-anchor="end">${v.toLocaleString('en-US')}</text>`;
             }
 
-            // Bars
+            const peakIdx = monthly.indexOf(peak);
             let bars = '';
             monthly.forEach((v, i) => {
-                const h = max > 0 ? (v / max) * chartH : 0;
-                const x = padL + gap * i + (gap - barW) / 2;
-                const y = padT + chartH - h;
-                bars += `
-                    <g>
-                        <rect class="gh-bar-track" x="${x}" y="${padT}" width="${barW}" height="${chartH}" rx="4" ry="4"/>
-                        <rect class="gh-bar" x="${x}" y="${y}" width="${barW}" height="${h}" rx="4" ry="4"
-                              style="animation-delay:${i * 55}ms"
-                              fill="url(#barGrad)" data-month="${MONTHS[i]}" data-count="${v}"/>
-                        <text class="gh-bar-value" x="${x + barW / 2}" y="${y - 5}" text-anchor="middle">${v}</text>
-                        <text class="gh-bar-label" x="${x + barW / 2}" y="${padT + chartH + 18}" text-anchor="middle">${MONTHS[i]}</text>
-                    </g>
-                `;
+                const cx = padL + band * i + band / 2;
+                const x = cx - barW / 2;
+                const y = yOf(v);
+                bars += `<g class="dash-col" data-month="${MONTHS[i]}" data-count="${v}">
+                    <rect class="dash-hit" x="${padL + band * i}" y="${padT}" width="${band}" height="${chartH}"/>
+                    <path class="dash-bar" d="${columnPath(x, y, barW, padT + chartH - y, 4)}" style="--i:${i}"/>
+                    <text class="dash-axis" x="${cx}" y="${H - 8}" text-anchor="middle">${MONTHS[i]}</text>
+                    ${i === peakIdx && peak > 0 ? `<text class="dash-peak" x="${cx}" y="${y - 7}" text-anchor="middle">${peak}</text>` : ''}
+                </g>`;
             });
 
-            svg.innerHTML = `
-                <defs>
-                    <linearGradient id="barGrad" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stop-color="var(--accent-cyan)"/>
-                        <stop offset="100%" stop-color="var(--accent-blue)" stop-opacity="0.6"/>
-                    </linearGradient>
-                </defs>
-                ${gridLines}
-                ${bars}
-            `;
+            svg.innerHTML = grid + `<line class="dash-baseline" x1="${padL}" y1="${padT + chartH}" x2="${W - padR}" y2="${padT + chartH}"/>` + bars;
 
-            // Tooltips on bars
-            svg.querySelectorAll('.gh-bar').forEach(bar => {
-                bar.addEventListener('mouseenter', () => {
-                    const m = bar.dataset.month, c = bar.dataset.count;
-                    showTooltip(bar, `<div><span class="gh-tooltip-count">${c}</span> contributions</div><div class="gh-tooltip-date">${m} ${year}</div>`);
+            svg.querySelectorAll('.dash-col').forEach(col => {
+                col.addEventListener('mouseenter', () => {
+                    showTooltip(col.querySelector('.dash-bar') || col, `<div><span class="gh-tooltip-count">${col.dataset.count}</span> contributions</div><div class="gh-tooltip-date">${col.dataset.month} ${year}</div>`);
                 });
-                bar.addEventListener('mouseleave', hideTooltip);
+                col.addEventListener('mouseleave', hideTooltip);
             });
         };
 
-        // ===== Weekday distribution radial chart =====
+        // ===== Weekday distribution: horizontal bars, Monday first =====
         const renderWeekdayChart = (contributions) => {
-            const svg = document.getElementById('ghWeekdayChart');
-            if (!svg) return;
+            const box = document.getElementById('ghWeekdayChart');
+            if (!box) return;
             const byDay = new Array(7).fill(0);
-            contributions.forEach(c => {
-                const d = new Date(c.date).getDay();
-                byDay[d] += c.count;
-            });
-            const cx = 160, cy = 130;
-            const innerR = 38;
-            const ringGap = 4;
-            const ringMax = 92;
+            contributions.forEach(c => { byDay[new Date(c.date).getDay()] += c.count; });
             const max = Math.max(...byDay, 1);
-            const colors = ['#f59e0b', '#3b82f6', '#8b5cf6', '#00d4ff', '#10b981', '#ef4444', '#ec4899'];
-
-            let bars = '';
-            byDay.forEach((v, i) => {
-                const r0 = innerR + i * ((ringMax - innerR) / 7 + ringGap / 2);
-                const startAngle = -Math.PI / 2 + 0.15;
-                const endAngle = startAngle + (v / max) * (Math.PI * 1.7);
-                const trackEnd = startAngle + Math.PI * 1.7;
-                bars += arcPath(cx, cy, r0, startAngle, trackEnd, true) + // track
-                        arcPath(cx, cy, r0, startAngle, endAngle, false, colors[i], v, WEEKDAYS[i]);
-            });
-
-            // Center label
-            const total = byDay.reduce((s, x) => s + x, 0);
+            const total = byDay.reduce((s, v) => s + v, 0);
             const peakIdx = byDay.indexOf(Math.max(...byDay));
+            const order = [1, 2, 3, 4, 5, 6, 0];
 
-            svg.innerHTML = `
-                ${bars}
-                <text x="${cx}" y="${cy - 8}" text-anchor="middle" fill="var(--text-muted)" font-size="10" font-family="JetBrains Mono">PEAK DAY</text>
-                <text x="${cx}" y="${cy + 12}" text-anchor="middle" fill="var(--text-primary)" font-size="18" font-weight="700" font-family="Inter">${WEEKDAYS[peakIdx]}</text>
-                <text x="${cx}" y="${cy + 28}" text-anchor="middle" fill="var(--accent-cyan)" font-size="11" font-weight="600" font-family="JetBrains Mono">${byDay[peakIdx]} commits</text>
-                <g transform="translate(${cx + 105}, 30)">
-                    ${WEEKDAYS.map((w, i) => `
-                        <g transform="translate(0, ${i * 18})">
-                            <rect width="10" height="10" rx="2" fill="${colors[i]}" opacity="0.85"/>
-                            <text x="16" y="9" font-size="10" fill="var(--text-secondary)" font-family="Inter">${w}</text>
-                            <text x="50" y="9" font-size="10" fill="var(--text-muted)" font-family="JetBrains Mono">${byDay[i]}</text>
-                        </g>
-                    `).join('')}
-                </g>
-            `;
-
-            // Hover tooltips on arcs
-            svg.querySelectorAll('.gh-radial-bar').forEach(arc => {
-                arc.addEventListener('mouseenter', () => {
-                    const d = arc.dataset.day, c = arc.dataset.count;
-                    showTooltip(arc, `<div><span class="gh-tooltip-count">${c}</span> commits on</div><div class="gh-tooltip-date">${d}s</div>`);
-                });
-                arc.addEventListener('mouseleave', hideTooltip);
-            });
-        };
-
-        // SVG arc path helper
-        const arcPath = (cx, cy, r, a0, a1, isTrack, color, count, day) => {
-            const x0 = cx + r * Math.cos(a0);
-            const y0 = cy + r * Math.sin(a0);
-            const x1 = cx + r * Math.cos(a1);
-            const y1 = cy + r * Math.sin(a1);
-            const large = (a1 - a0) > Math.PI ? 1 : 0;
-            const cls = isTrack ? 'gh-radial-track-line' : 'gh-radial-bar';
-            const stroke = isTrack ? 'rgba(255,255,255,0.05)' : color;
-            const dataAttrs = isTrack ? '' : `data-day="${day}" data-count="${count}"`;
-            // Skip rendering if arc has zero length (avoids invisible NaN paths)
-            if (Math.abs(a1 - a0) < 0.001) {
-                return `<circle cx="${x0}" cy="${y0}" r="3" fill="${stroke}" opacity="0.3" ${dataAttrs}/>`;
-            }
-            const draw = isTrack ? '' : `pathLength="1" style="animation-delay:${WEEKDAYS.indexOf(day) * 70}ms"`;
-            return `<path class="${cls}" ${draw} d="M ${x0} ${y0} A ${r} ${r} 0 ${large} 1 ${x1} ${y1}" fill="none" stroke="${stroke}" stroke-width="7" stroke-linecap="round" ${dataAttrs}/>`;
+            box.innerHTML = order.map((d, k) => {
+                const v = byDay[d];
+                const pct = total ? Math.round((v / total) * 100) : 0;
+                return `<div class="dash-wd${d === peakIdx && v > 0 ? ' is-peak' : ''}" title="${v} contributions on ${WEEKDAYS[d]}s (${pct}%)">
+                    <span class="dash-wd-day">${WEEKDAYS[d]}</span>
+                    <span class="dash-wd-track"><span class="dash-wd-bar" style="--w:${(v / max) * 100}%; --i:${k}"></span></span>
+                    <span class="dash-wd-val">${v.toLocaleString('en-US')}</span>
+                    <span class="dash-wd-pct">${pct}%</span>
+                </div>`;
+            }).join('');
         };
 
         // ===== Insights (streaks, best day, average) =====
@@ -1156,29 +968,34 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // ============================
-    // Green Theme Toggle
+    // Light / Dark Theme Toggle
     // ============================
+    // Light is the default. The saved choice is applied in <head> before paint;
+    // this block wires the button and keeps its icon/label in sync.
     const themeToggle = document.getElementById('themeToggle');
     if (themeToggle) {
-        // Restore saved theme
-        if (localStorage.getItem('greenTheme') === 'true') {
-            document.body.classList.add('green-theme');
-            themeToggle.classList.add('active');
-        }
-
+        const root = document.documentElement;
+        const themeMeta = document.querySelector('meta[name="theme-color"]');
+        const syncToggle = () => {
+            const dark = root.classList.contains('theme-dark');
+            themeToggle.innerHTML = `<i class="fas fa-${dark ? 'sun' : 'moon'}"></i>`;
+            const label = dark ? 'Switch to light mode' : 'Switch to dark mode';
+            themeToggle.setAttribute('aria-label', label);
+            themeToggle.title = label;
+            if (themeMeta) themeMeta.setAttribute('content', dark ? '#121212' : '#ffffff');
+        };
+        syncToggle();
         themeToggle.addEventListener('click', () => {
-            document.body.classList.toggle('green-theme');
-            themeToggle.classList.toggle('active');
-            localStorage.setItem('greenTheme', document.body.classList.contains('green-theme'));
+            const dark = root.classList.toggle('theme-dark');
+            try { localStorage.setItem('theme', dark ? 'dark' : 'light'); } catch (e) {}
+            syncToggle();
         });
     }
 
     // ========================================
-    // MOTION LAYER — progress bar, title reveals,
-    // magnetic buttons, ripples, tilt, hero parallax
+    // MOTION LAYER — progress bar, title reveals, ripples
     // ========================================
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
     // Scroll progress bar
     const progressBar = document.createElement('div');
@@ -1247,61 +1064,5 @@ document.addEventListener('DOMContentLoaded', () => {
             ripple.addEventListener('animationend', () => ripple.remove());
         });
     });
-
-    if (!prefersReducedMotion && canHover) {
-        // Magnetic buttons — uses the `translate` property so existing hover transforms still apply
-        document.querySelectorAll('.btn, .nav-cta, .gh-profile-cta, .testimonial-btn, .social-link, .social-circle').forEach(el => {
-            el.classList.add('is-magnetic');
-            el.addEventListener('pointermove', (e) => {
-                const r = el.getBoundingClientRect();
-                const dx = e.clientX - (r.left + r.width / 2);
-                const dy = e.clientY - (r.top + r.height / 2);
-                el.style.translate = `${dx * 0.25}px ${dy * 0.3}px`;
-            });
-            el.addEventListener('pointerleave', () => { el.style.translate = '0 0'; });
-        });
-
-        // 3D tilt with a moving light glare
-        document.querySelectorAll('.skill-category, .testimonial-card, .gh-stat-card').forEach(card => {
-            card.classList.add('tilt-card');
-            const glare = document.createElement('span');
-            glare.className = 'tilt-glare';
-            card.appendChild(glare);
-            card.addEventListener('pointermove', (e) => {
-                const r = card.getBoundingClientRect();
-                const px = (e.clientX - r.left) / r.width;
-                const py = (e.clientY - r.top) / r.height;
-                card.style.setProperty('--rx', `${(0.5 - py) * 8}deg`);
-                card.style.setProperty('--ry', `${(px - 0.5) * 10}deg`);
-                card.style.setProperty('--gx', `${px * 100}%`);
-                card.style.setProperty('--gy', `${py * 100}%`);
-            });
-            card.addEventListener('pointerleave', () => {
-                card.style.setProperty('--rx', '0deg');
-                card.style.setProperty('--ry', '0deg');
-            });
-        });
-
-        // Hero image & floating badges follow the mouse at different depths
-        const hero = document.getElementById('hero');
-        const heroWrap = document.querySelector('.hero-image-wrapper');
-        const badges = document.querySelectorAll('.floating-badge');
-        if (hero && heroWrap) {
-            hero.addEventListener('pointermove', (e) => {
-                const r = hero.getBoundingClientRect();
-                const nx = (e.clientX - r.left) / r.width - 0.5;
-                const ny = (e.clientY - r.top) / r.height - 0.5;
-                heroWrap.style.translate = `${nx * 18}px ${ny * 18}px`;
-                badges.forEach((b, i) => {
-                    const depth = 30 + i * 12;
-                    b.style.translate = `${nx * -depth}px ${ny * -depth}px`;
-                });
-            });
-            hero.addEventListener('pointerleave', () => {
-                heroWrap.style.translate = '0 0';
-                badges.forEach(b => { b.style.translate = '0 0'; });
-            });
-        }
-    }
 
 });
