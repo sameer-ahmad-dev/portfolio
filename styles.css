@@ -6235,3 +6235,37 @@ body.wa-card-open .whatsapp-tooltip { display: none; }
     .faq-intro .gradient-text::after,
     .faq-intro .gradient-text::before { transition: none; clip-path: none; opacity: 1; transform: none; }
 }
+
+/* ========================================
+   MOBILE FIXES: no sideways scroll, compact floating buttons
+   ======================================== */
+/* Grid tracks may shrink below their longest word (the email address) */
+.contact-grid > * { min-width: 0; }
+.contact-info-item, .contact-info-item a, .contact-info-item p { overflow-wrap: anywhere; }
+
+/* Safety net: nothing can widen the page past the screen on phones.
+   clip (not hidden) keeps position: sticky working. */
+html, body { overflow-x: clip; }
+
+@media (max-width: 768px) {
+    .contact-grid { grid-template-columns: minmax(0, 1fr); }
+
+    /* Stack WhatsApp above back-to-top, both tucked into the corner */
+    .back-to-top {
+        right: 16px;
+        bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+        width: 42px;
+        height: 42px;
+    }
+    .whatsapp-float {
+        right: 14px;
+        bottom: calc(72px + env(safe-area-inset-bottom, 0px));
+        width: 50px;
+        height: 50px;
+    }
+    .whatsapp-link { font-size: 1.55rem; }
+    .whatsapp-pet { top: -36px; }
+    .pet-svg { width: 48px; height: 44px; }
+    .whatsapp-tooltip { display: none; }
+    .wa-card { bottom: 186px; }
+}
